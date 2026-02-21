@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Qazo">
+<meta name="theme-color" content="#0a0f1e">
+<meta name="description" content="Abu Bakr — Shaxsiy qazo namoz tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Qazo Namoz · Abu Bakr</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e;--surface:#111827;--surface2:#1a2236;
+  --gold:#c9a84c;--gold-light:#f0d080;--gold-dim:#8a6f30;
+  --teal:#2dd4bf;--teal-dim:#0f766e;
+  --text:#e8e0d0;--text-dim:#6a6458;--green:#4ade80;
+  --radius:16px; --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;position:fixed;width:100%;height:100%}
+
+/* Scrollable content area */
+.scroll-area{position:fixed;top:0;left:0;right:0;bottom:calc(72px + var(--safe-bottom));overflow-y:auto;-webkit-overflow-scrolling:touch}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -10%,#1a2a4a 0%,transparent 60%),radial-gradient(ellipse 40% 30% at 80% 80%,#0f3020 0%,transparent 50%);pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:0 0 24px}
+
+/* ── Install banner ── */
+.install-banner{margin:12px 16px 0;background:linear-gradient(135deg,#0f2010,#0a1a0a);border:1px solid #2a5a2a;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.install-icon{font-size:28px;flex-shrink:0}
+.install-text{flex:1}
+.install-title{font-size:14px;font-weight:700;color:var(--green);margin-bottom:2px}
+.install-sub{font-size:12px;color:var(--text-dim);line-height:1.4}
+.install-btn{background:var(--green);color:#000;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;border:none;border-radius:10px;padding:8px 14px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.install-close{background:none;border:none;color:var(--text-dim);font-size:20px;cursor:pointer;padding:0 0 0 8px;flex-shrink:0}
+
+/* ── iOS install guide ── */
+.ios-guide{margin:12px 16px 0;background:linear-gradient(135deg,#0f1e30,#0a1218);border:1px solid #1e3a50;border-radius:var(--radius);padding:16px}
+.ios-guide-title{font-size:14px;font-weight:700;color:var(--teal);margin-bottom:10px}
+.ios-steps{display:flex;flex-direction:column;gap:8px}
+.ios-step{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-dim)}
+.ios-step-num{width:24px;height:24px;border-radius:50%;background:var(--teal-dim);color:var(--teal);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ios-guide-close{width:100%;background:none;border:1px solid #1e3a50;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:13px;border-radius:8px;padding:8px;cursor:pointer;margin-top:12px}
+
+/* ── Header ── */
+.header{padding:52px 20px 24px;text-align:center;position:relative}
+.header::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent)}
+.header-arabic{font-family:'Amiri',serif;font-size:20px;color:var(--gold);margin-bottom:4px;opacity:.9}
+.header-title{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.header-name{font-size:13px;color:var(--gold-dim);margin-top:4px;letter-spacing:.05em}
+
+/* ── Tabs ── */
+.tabs{margin:20px 16px 0;display:flex;background:var(--surface);border-radius:12px;padding:4px;gap:4px;border:1px solid #1e2d45}
+.tab{flex:1;text-align:center;padding:9px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s;color:var(--text-dim)}
+.tab.active{background:var(--surface2);color:var(--text)}
+.view{display:none}.view.active{display:block}
+
+/* ── Date strip ── */
+.date-strip{margin:16px 16px 0;background:var(--surface);border-radius:var(--radius);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border:1px solid #1e2d45}
+.date-today{font-size:16px;font-weight:600}
+.date-streak{font-size:13px;color:var(--gold);display:flex;align-items:center;gap:6px}
+
+/* ── Grand progress ── */
+.grand-progress{margin:12px 16px 0;background:var(--surface);border-radius:var(--radius);padding:18px 20px;border:1px solid #1e2d45;position:relative;overflow:hidden}
+.grand-progress::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold-dim),var(--gold),var(--gold-dim))}
+.gp-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:10px}
+.gp-numbers{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.gp-done{font-size:32px;font-weight:700;color:var(--gold-light);font-variant-numeric:tabular-nums}
+.gp-total{font-size:14px;color:var(--text-dim)}
+.bar-wrap{background:#1a2236;border-radius:99px;overflow:hidden}
+.bar-wrap.h8{height:8px}.bar-wrap.h4{height:4px}
+.bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));transition:width .6s cubic-bezier(.4,0,.2,1)}
+.bar-fill.teal{background:linear-gradient(90deg,var(--teal-dim),var(--teal))}
+.gp-pct{font-size:12px;color:var(--text-dim);margin-top:6px;text-align:right}
+
+/* ── Prediction ── */
+.prediction{margin:10px 16px 0;background:linear-gradient(135deg,#0f1e30,#0a1a15);border-radius:var(--radius);padding:14px 18px;border:1px solid #1e3530;display:flex;justify-content:space-between;align-items:center}
+.pred-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--teal-dim);margin-bottom:3px}
+.pred-date{font-size:18px;font-weight:700;color:var(--teal)}
+.pred-sub{font-size:11px;color:var(--text-dim);margin-top:3px}
+.missed-badge{background:rgba(224,112,112,.15);color:#e07070;font-size:12px;font-weight:600;padding:6px 10px;border-radius:99px;text-align:center;white-space:nowrap;line-height:1.4}
+
+/* ── Section title ── */
+.section-title{margin:20px 16px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);display:flex;align-items:center;gap:8px}
+.section-title::after{content:'';flex:1;height:1px;background:#1e2d45}
+
+/* ── Prayer cards ── */
+.prayer-list{padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.prayer-card{background:var(--surface);border-radius:var(--radius);border:1px solid #1e2d45;overflow:hidden;transition:transform .15s,border-color .2s;user-select:none}
+.prayer-card.done{border-color:var(--teal-dim);background:linear-gradient(135deg,#111827,#0f1f1a)}
+.prayer-card:active{transform:scale(.98)}
+.prayer-inner{display:flex;align-items:center;padding:15px 16px;gap:14px;cursor:pointer}
+.prayer-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:var(--surface2);transition:background .3s}
+.prayer-card.done .prayer-icon{background:rgba(45,212,191,.15)}
+.prayer-info{flex:1}
+.prayer-name{font-size:16px;font-weight:600}
+.prayer-time{font-size:12px;color:var(--text-dim);margin-top:1px}
+.prayer-rakats{font-size:11px;color:var(--gold-dim);background:rgba(201,168,76,.1);padding:2px 8px;border-radius:99px;margin-top:4px;display:inline-block}
+.prayer-card.done .prayer-rakats{color:var(--teal);background:rgba(45,212,191,.1)}
+.prayer-check{width:32px;height:32px;border-radius:50%;border:2px solid #2a3a50;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;transition:all .3s;color:transparent}
+.prayer-card.done .prayer-check{background:var(--teal);border-color:var(--teal);color:#000}
+.prayer-progress{padding:0 16px 13px}
+.pp-row{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-bottom:5px}
+
+/* ── Makeup banner ── */
+.makeup-banner{margin:12px 16px 0;background:linear-gradient(135deg,#1f1010,#180f0f);border:1px solid #5a2020;border-radius:var(--radius);padding:14px 16px}
+.mb-title{font-size:13px;font-weight:700;color:#e07070;margin-bottom:5px}
+.mb-body{font-size:12px;color:var(--text-dim);line-height:1.5;margin-bottom:10px}
+.mb-days{display:flex;flex-wrap:wrap;gap:6px}
+.mb-day{background:rgba(224,112,112,.12);border:1px solid rgba(224,112,112,.3);border-radius:8px;padding:5px 12px;font-size:12px;color:#e07070;cursor:pointer}
+.mb-day:active{background:rgba(224,112,112,.25)}
+
+/* ── Bottom bar ── */
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;padding:10px 16px;padding-bottom:calc(10px + var(--safe-bottom));background:linear-gradient(0deg,var(--bg) 70%,transparent);z-index:20}
+.btn-row{display:flex;gap:10px;max-width:430px;margin:0 auto}
+.save-btn{flex:1;background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:#000;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;border:none;border-radius:14px;padding:15px;cursor:pointer;transition:opacity .2s,transform .15s}
+.save-btn:active{transform:scale(.97);opacity:.9}
+.save-btn:disabled{opacity:.35;pointer-events:none}
+.extra-btn{background:var(--surface2);border:1px solid #2a3a50;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border-radius:14px;padding:15px 14px;cursor:pointer;white-space:nowrap;transition:background .2s}
+.extra-btn:active{background:#2a3a50}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;padding:20px 20px;padding-bottom:calc(24px + var(--safe-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);max-height:88vh;overflow-y:auto}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:#2a3a50;border-radius:99px;margin:0 auto 18px}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--text-dim);margin-bottom:18px;line-height:1.5}
+.modal-prayer-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.modal-prayer-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:12px;padding:12px 16px}
+.mpr-name{font-size:15px;font-weight:600}
+.mpr-hint{font-size:11px;color:var(--text-dim);margin-top:2px}
+.mpr-controls{display:flex;align-items:center;gap:10px}
+.mpr-btn{width:36px;height:36px;border-radius:9px;border:none;background:#2a3a50;color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mpr-btn:active{background:#3a4a60}
+.mpr-val{width:36px;text-align:center;font-size:18px;font-weight:700;color:var(--gold-light)}
+.modal-total{background:var(--surface2);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--text-dim);line-height:1.5}
+.modal-confirm{width:100%;background:linear-gradient(135deg,var(--gold-dim),var(--gold));color:#000;font-family:'DM Sans',sans-serif;font-size:16px;font-weight:700;border:none;border-radius:14px;padding:15px;cursor:pointer}
+.modal-cancel{width:100%;background:transparent;border:none;color:var(--text-dim);font-family:'DM Sans',sans-serif;font-size:14px;padding:10px;cursor:pointer;margin-top:6px}
+
+/* ── Stats ── */
+.stats-row{margin:12px 16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat-card{background:var(--surface);border-radius:12px;padding:14px 10px;text-align:center;border:1px solid #1e2d45}
+.stat-val{font-size:22px;font-weight:700;color:var(--teal)}
+.stat-label{font-size:11px;color:var(--text-dim);margin-top:3px;line-height:1.3}
+
+/* ── History ── */
+.history-list{padding:0 16px}
+.history-item{background:var(--surface);border-radius:12px;padding:13px 16px;margin-bottom:10px;border:1px solid #1e2d45;display:flex;justify-content:space-between;align-items:center}
+.hi-date{font-size:15px;font-weight:600}
+.hi-sub{font-size:12px;color:var(--text-dim);margin-top:2px}
+.hi-badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+.hi-badge.full{background:rgba(74,222,128,.15);color:var(--green)}
+.hi-badge.partial{background:rgba(201,168,76,.15);color:var(--gold)}
+.hi-badge.makeup{background:rgba(45,212,191,.15);color:var(--teal)}
+.hi-badge.miss{background:rgba(120,80,80,.15);color:#e07070}
+
+/* ── Toast ── */
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--teal);color:#000;font-weight:700;font-size:14px;padding:11px 22px;border-radius:99px;transition:transform .35s cubic-bezier(.34,1.56,.64,1);z-index:100;white-space:nowrap;max-width:88vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.prayer-card.just-done .prayer-icon{animation:pop .4s ease}
+.confetti-piece{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:200;animation:fall 1.5s ease-out forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(60vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div class="scroll-area">
+<div class="app">
+
+  <!-- Install banner (shown conditionally) -->
+  <div id="install-banner" style="display:none">
+    <div class="install-banner">
+      <div class="install-icon">📲</div>
+      <div class="install-text">
+        <div class="install-title">Ekranga o'rnatish</div>
+        <div class="install-sub">Ilovani telefon ekraniga qo'shing — oflayn ham ishlaydi</div>
+      </div>
+      <button class="install-btn" id="install-btn">O'rnat</button>
+      <button class="install-close" onclick="dismissInstall()">×</button>
+    </div>
+  </div>
+
+  <!-- iOS install guide -->
+  <div id="ios-guide" style="display:none">
+    <div class="ios-guide">
+      <div class="ios-guide-title">📲 iPhone ga o'rnatish</div>
+      <div class="ios-steps">
+        <div class="ios-step"><div class="ios-step-num">1</div><span>Pastdagi <strong>Share</strong> tugmasini bosing (□↑)</span></div>
+        <div class="ios-step"><div class="ios-step-num">2</div><span><strong>"Add to Home Screen"</strong> ni tanlang</span></div>
+        <div class="ios-step"><div class="ios-step-num">3</div><span><strong>"Add"</strong> bosing — tayyor! 🎉</span></div>
+      </div>
+      <button class="ios-guide-close" onclick="dismissIOS()">Tushundim ✓</button>
+    </div>
+  </div>
+
+  <div class="header">
+    <div class="header-arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+    <div class="header-title">Qazo Namoz</div>
+    <div class="header-name">· Abu Bakr ·</div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('today')">Bugun</div>
+    <div class="tab" onclick="switchTab('stats')">Statistika</div>
+    <div class="tab" onclick="switchTab('history')">Tarix</div>
+  </div>
+
+  <!-- TODAY -->
+  <div class="view active" id="view-today">
+    <div class="date-strip">
+      <div>
+        <div class="date-today" id="date-display">—</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:2px">Boshlash: 1 Aprel 2026</div>
+      </div>
+      <div class="date-streak"><span style="font-size:18px">🔥</span><span id="streak-count">0 kun</span></div>
+    </div>
+
+    <div class="grand-progress">
+      <div class="gp-label">Umumiy Jarayon</div>
+      <div class="gp-numbers">
+        <div class="gp-done" id="gp-done">0</div>
+        <div class="gp-total">/ 99,348 rakat</div>
+      </div>
+      <div class="bar-wrap h8"><div class="bar-fill" id="gp-bar" style="width:0%"></div></div>
+      <div class="gp-pct" id="gp-pct">0.000% bajarildi</div>
+    </div>
+
+    <div class="prediction">
+      <div>
+        <div class="pred-label">⏳ Taxminiy tugash</div>
+        <div class="pred-date" id="pred-date">—</div>
+        <div class="pred-sub" id="pred-sub"></div>
+      </div>
+      <div id="missed-badge"></div>
+    </div>
+
+    <div id="makeup-zone"></div>
+    <div class="section-title">Bugungi qazo namozlar</div>
+    <div class="prayer-list" id="prayer-list"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="view" id="view-stats">
+    <div class="section-title" style="margin-top:20px">Ko'rsatkichlar</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="stat-days">0</div><div class="stat-label">Bajarilgan kunlar</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-streak">0</div><div class="stat-label">Ketma-ket kun</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-pct">0%</div><div class="stat-label">Umumiy %</div></div>
+    </div>
+    <div class="section-title">Namoz bo'yicha holat</div>
+    <div id="prayer-stats" style="padding:0 16px;display:flex;flex-direction:column;gap:10px"></div>
+    <div class="section-title">Qolgan rakatlar</div>
+    <div id="remaining-list" style="padding:0 16px;display:flex;flex-direction:column;gap:8px;margin-bottom:20px"></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="view" id="view-history">
+    <div class="section-title" style="margin-top:20px">Oxirgi 30 kun</div>
+    <div class="history-list" id="history-list"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- Bottom bar -->
+<div class="bottom-bar" id="bottom-bar">
+  <div class="btn-row">
+    <button class="save-btn" id="save-btn" onclick="saveToday()">Bugunni Saqlash ✓</button>
+    <button class="extra-btn" onclick="openModal(null)">➕ Qo'shimcha</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="handleOverlay(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">📿 Qo'shimcha Rakat</div>
+    <div class="modal-sub" id="modal-sub"></div>
+    <div class="modal-prayer-list" id="modal-prayer-list"></div>
+    <div class="modal-total" id="modal-total">Jami: 0 rakat</div>
+    <button class="modal-confirm" onclick="confirmModal()">Saqlash ✓</button>
+    <button class="modal-cancel" onclick="closeModal()">Bekor qilish</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Constants ────────────────────────────────────────────
+const GRAND_TOTAL = 99348;
+const PRAYERS = [
+  {id:'bomdod',name:'Bomdod',arabic:'الفجر',  time:'Tong otishi',    icon:'🌙',farz:2,qazo:6},
+  {id:'peshin',name:'Peshin',arabic:'الظهر',  time:'Peshin vaqti',   icon:'☀️',farz:4,qazo:12},
+  {id:'asr',   name:'Asr',   arabic:'العصر',  time:'Asr vaqti',      icon:'🌤️',farz:4,qazo:12},
+  {id:'shom',  name:'Shom',  arabic:'المغرب', time:'Quyosh botishi', icon:'🌅',farz:3,qazo:9},
+  {id:'hufton',name:'Hufton',arabic:'العشاء', time:'Kechqurun',      icon:'🌃',farz:4,qazo:12},
+];
+const DAILY_QAZO = 51;
+const MONTHS=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+const WDAYS=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+
+// ── Storage ──────────────────────────────────────────────
+function getData(){try{return JSON.parse(localStorage.getItem('qazo_v2'))||{completed:{},total_done:0,per_prayer:{},log:[]}}catch{return{completed:{},total_done:0,per_prayer:{},log:[]}}}
+function saveData(d){localStorage.setItem('qazo_v2',JSON.stringify(d))}
+
+// ── Helpers ──────────────────────────────────────────────
+function todayKey(){const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmtDate(d){return`${WDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`}
+function fmtShort(key){const d=new Date(key+'T12:00:00');return`${d.getDate()} ${MONTHS[d.getMonth()]}`}
+
+function getMissedDays(){
+  const data=getData();
+  const start=new Date('2026-04-01T00:00:00');
+  const today=new Date();today.setHours(0,0,0,0);
+  if(today<=start)return[];
+  const missed=[];
+  const cur=new Date(start);
+  while(cur<today){
+    const k=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+    if(!data.completed[k])missed.push(k);
+    cur.setDate(cur.getDate()+1);
+  }
+  return missed;
+}
+
+// ── Today state ──────────────────────────────────────────
+let todayState={};
+function initToday(){
+  const data=getData(),key=todayKey();
+  PRAYERS.forEach(p=>{todayState[p.id]=data.completed[key]?!!data.completed[key].prayers[p.id]:false});
+}
+
+// ── Render ───────────────────────────────────────────────
+function render(){
+  initToday();
+  document.getElementById('date-display').textContent=fmtDate(new Date());
+  document.getElementById('streak-count').textContent=getStreak()+' kun';
+  renderProgress();renderMakeup();renderPrayers();renderSaveBtn();
+}
+
+function renderProgress(){
+  const data=getData();
+  const done=data.total_done||0;
+  const pct=Math.min(100,done/GRAND_TOTAL*100);
+  document.getElementById('gp-done').textContent=done.toLocaleString();
+  document.getElementById('gp-bar').style.width=pct.toFixed(4)+'%';
+  document.getElementById('gp-pct').textContent=pct.toFixed(3)+'% bajarildi';
+  const rem=GRAND_TOTAL-done;
+  const dLeft=Math.ceil(rem/DAILY_QAZO);
+  const fin=new Date();fin.setDate(fin.getDate()+dLeft);
+  document.getElementById('pred-date').textContent=`${fin.getDate()} ${MONTHS[fin.getMonth()]} ${fin.getFullYear()}`;
+  document.getElementById('pred-sub').textContent=`${dLeft.toLocaleString()} kun · ${rem.toLocaleString()} rakat`;
+  const missed=getMissedDays();
+  document.getElementById('missed-badge').innerHTML=missed.length>0?`<div class="missed-badge">⚠️ ${missed.length} kun<br>o'tkazib</div>`:'';
+}
+
+function renderMakeup(){
+  const missed=getMissedDays();
+  const zone=document.getElementById('makeup-zone');
+  if(!missed.length){zone.innerHTML='';return}
+  const recent=missed.slice(-5).reverse();
+  zone.innerHTML=`<div class="makeup-banner">
+    <div class="mb-title">⚠️ ${missed.length} kun o'tkazib yuborilgan</div>
+    <div class="mb-body">Tanlang va o'sha kunni qoplang:</div>
+    <div class="mb-days">
+      ${recent.map(k=>`<div class="mb-day" onclick="openModal('${k}')">${fmtShort(k)} ➕</div>`).join('')}
+      ${missed.length>5?`<div class="mb-day" onclick="openModal(null)">+${missed.length-5} boshqa</div>`:''}
+    </div></div>`;
+}
+
+function renderPrayers(){
+  const list=document.getElementById('prayer-list');
+  const data=getData();list.innerHTML='';
+  PRAYERS.forEach(p=>{
+    const done=!!todayState[p.id];
+    const td=data.per_prayer[p.id]||0;
+    const total=Math.round(GRAND_TOTAL*p.qazo/DAILY_QAZO);
+    const pct=Math.min(100,td/total*100);
+    const card=document.createElement('div');
+    card.className='prayer-card'+(done?' done':'');card.id='card-'+p.id;
+    card.innerHTML=`
+      <div class="prayer-inner" onclick="togglePrayer('${p.id}')">
+        <div class="prayer-icon">${p.icon}</div>
+        <div class="prayer-info">
+          <div class="prayer-name">${p.name} <span style="font-family:'Amiri';font-size:13px;color:var(--gold-dim)">${p.arabic}</span></div>
+          <div class="prayer-time">${p.time}</div>
+          <div class="prayer-rakats" id="rak-${p.id}">${done?'✓ ':''}Farz: ${p.farz} · Qazo: ${p.qazo} rakat</div>
+        </div>
+        <div class="prayer-check" id="chk-${p.id}">${done?'✓':''}</div>
+      </div>
+      <div class="prayer-progress">
+        <div class="pp-row"><span>Bajarilgan</span><span>${td.toLocaleString()} / ${total.toLocaleString()}</span></div>
+        <div class="bar-wrap h4"><div class="bar-fill${done?' teal':''}" style="width:${pct.toFixed(3)}%"></div></div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function renderSaveBtn(){
+  const saved=!!getData().completed[todayKey()];
+  const btn=document.getElementById('save-btn');
+  btn.textContent=saved?'✓ Bugun saqlangan':'Bugunni Saqlash ✓';
+  btn.disabled=saved;
+}
+
+// ── Toggle ───────────────────────────────────────────────
+function togglePrayer(id){
+  if(getData().completed[todayKey()])return;
+  todayState[id]=!todayState[id];
+  const card=document.getElementById('card-'+id);
+  const p=PRAYERS.find(x=>x.id===id);
+  if(todayState[id]){card.classList.add('done','just-done');setTimeout(()=>card.classList.remove('just-done'),400)}
+  else card.classList.remove('done','just-done');
+  document.getElementById('chk-'+id).textContent=todayState[id]?'✓':'';
+  document.getElementById('rak-'+id).textContent=(todayState[id]?'✓ ':'')+'Farz: '+p.farz+' · Qazo: '+p.qazo+' rakat';
+}
+
+// ── Save today ───────────────────────────────────────────
+function saveToday(){
+  const data=getData(),key=todayKey();
+  if(data.completed[key])return;
+  const done=PRAYERS.filter(p=>todayState[p.id]);
+  const rakats=done.reduce((s,p)=>s+p.qazo,0);
+  data.completed[key]={prayers:{...todayState},rakats,type:'daily',ts:Date.now()};
+  data.total_done=(data.total_done||0)+rakats;
+  done.forEach(p=>data.per_prayer[p.id]=(data.per_prayer[p.id]||0)+p.qazo);
+  saveData(data);
+  if(done.length===PRAYERS.length)spawnConfetti();
+  showToast(done.length===PRAYERS.length?`🎉 Barcha ${DAILY_QAZO} rakat! Barakalla!`:`✓ ${rakats} rakat saqlandi`);
+  render();
+}
+
+// ── Modal ────────────────────────────────────────────────
+let modalDate=null,modalCounts={};
+function openModal(dateKey){
+  modalDate=dateKey;
+  PRAYERS.forEach(p=>modalCounts[p.id]=dateKey?1:0);
+  if(dateKey){
+    const d=new Date(dateKey+'T12:00:00');
+    document.getElementById('modal-title').textContent=`📿 ${d.getDate()} ${MONTHS[d.getMonth()]} — Qazo`;
+    document.getElementById('modal-sub').textContent=`${fmtShort(dateKey)} kuni o'qigan qazo namozlaringiz. 1 = bir kunlik miqdor.`;
+  }else{
+    document.getElementById('modal-title').textContent="📿 Qo'shimcha Rakat";
+    document.getElementById('modal-sub').textContent="O'tkazib yuborgan yoki bugun ko'proq o'qigan bo'lsangiz. 1 = bir kunlik qazo miqdori.";
+  }
+  const list=document.getElementById('modal-prayer-list');list.innerHTML='';
+  PRAYERS.forEach(p=>{
+    const row=document.createElement('div');row.className='modal-prayer-row';
+    row.innerHTML=`<div><div class="mpr-name">${p.icon} ${p.name}</div><div class="mpr-hint">1 marta = ${p.qazo} rakat</div></div>
+      <div class="mpr-controls">
+        <button class="mpr-btn" onclick="adj('${p.id}',-1)">−</button>
+        <div class="mpr-val" id="mv-${p.id}">${modalCounts[p.id]}</div>
+        <button class="mpr-btn" onclick="adj('${p.id}',1)">+</button>
+      </div>`;
+    list.appendChild(row);
+  });
+  updateModalTotal();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function adj(id,d){
+  modalCounts[id]=Math.max(0,(modalCounts[id]||0)+d);
+  document.getElementById('mv-'+id).textContent=modalCounts[id];
+  updateModalTotal();
+}
+function updateModalTotal(){
+  const total=PRAYERS.reduce((s,p)=>s+(modalCounts[p.id]||0)*p.qazo,0);
+  const parts=PRAYERS.filter(p=>modalCounts[p.id]>0).map(p=>`${p.name}: ${modalCounts[p.id]*p.qazo}`);
+  document.getElementById('modal-total').textContent=total===0?'Jami: 0 rakat':`Jami: ${total} rakat${parts.length?' · '+parts.join(', '):''}`;
+}
+function confirmModal(){
+  const total=PRAYERS.reduce((s,p)=>s+(modalCounts[p.id]||0)*p.qazo,0);
+  if(!total){showToast('⚠️ Hech narsa belgilanmadi');return}
+  const data=getData();
+  data.total_done=(data.total_done||0)+total;
+  PRAYERS.forEach(p=>{if(modalCounts[p.id]>0)data.per_prayer[p.id]=(data.per_prayer[p.id]||0)+modalCounts[p.id]*p.qazo});
+  if(modalDate&&!data.completed[modalDate]){
+    const prayers={};PRAYERS.forEach(p=>prayers[p.id]=(modalCounts[p.id]>0));
+    data.completed[modalDate]={prayers,rakats:total,type:'makeup',ts:Date.now()};
+  }
+  if(!data.log)data.log=[];
+  data.log.push({key:modalDate||todayKey(),counts:{...modalCounts},rakats:total,type:'extra',ts:Date.now()});
+  saveData(data);closeModal();
+  showToast(`✓ ${total} rakat qo'shildi!`);
+  if(total>=DAILY_QAZO)spawnConfetti();
+  render();
+  if(document.getElementById('view-stats').classList.contains('active'))renderStats();
+  if(document.getElementById('view-history').classList.contains('active'))renderHistory();
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open')}
+function handleOverlay(e){if(e.target===e.currentTarget)closeModal()}
+
+// ── Stats ────────────────────────────────────────────────
+function renderStats(){
+  const data=getData();
+  const pct=Math.min(100,(data.total_done||0)/GRAND_TOTAL*100);
+  document.getElementById('stat-days').textContent=Object.keys(data.completed).length;
+  document.getElementById('stat-streak').textContent=getStreak();
+  document.getElementById('stat-pct').textContent=pct.toFixed(2)+'%';
+  const ps=document.getElementById('prayer-stats');ps.innerHTML='';
+  PRAYERS.forEach(p=>{
+    const done=data.per_prayer[p.id]||0;
+    const total=Math.round(GRAND_TOTAL*p.qazo/DAILY_QAZO);
+    const p2=Math.min(100,done/total*100);
+    ps.innerHTML+=`<div style="background:var(--surface);border-radius:12px;padding:14px 16px;border:1px solid #1e2d45">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+        <span style="font-weight:600">${p.icon} ${p.name}</span>
+        <span style="font-size:13px;color:var(--text-dim)">${done.toLocaleString()} / ${total.toLocaleString()}</span>
+      </div>
+      <div class="bar-wrap h4"><div class="bar-fill" style="width:${p2.toFixed(3)}%"></div></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:5px">${p2.toFixed(3)}%</div></div>`;
+  });
+  const rl=document.getElementById('remaining-list');rl.innerHTML='';
+  const totalRem=GRAND_TOTAL-(data.total_done||0);
+  PRAYERS.forEach(p=>{
+    const rem=Math.max(0,Math.round(GRAND_TOTAL*p.qazo/DAILY_QAZO)-(data.per_prayer[p.id]||0));
+    rl.innerHTML+=`<div style="background:var(--surface);border-radius:10px;padding:12px 14px;border:1px solid #1e2d45;display:flex;justify-content:space-between">
+      <span>${p.icon} ${p.name}</span><span style="font-weight:600;color:var(--gold)">${rem.toLocaleString()} rakat</span></div>`;
+  });
+  rl.innerHTML+=`<div style="background:var(--surface);border-radius:10px;padding:12px 14px;border:1px solid var(--gold-dim);display:flex;justify-content:space-between">
+    <span style="font-weight:700">JAMI QOLGAN</span>
+    <span style="font-weight:700;color:var(--gold)">${totalRem.toLocaleString()} · ~${Math.ceil(totalRem/DAILY_QAZO)} kun</span></div>`;
+}
+
+// ── History ──────────────────────────────────────────────
+function renderHistory(){
+  const data=getData();
+  const days=Object.keys(data.completed).sort((a,b)=>b.localeCompare(a)).slice(0,30);
+  const list=document.getElementById('history-list');
+  if(!days.length){list.innerHTML='<div style="text-align:center;color:var(--text-dim);padding:40px;font-size:14px">Hali yozuv yo\'q</div>';return}
+  list.innerHTML='';
+  days.forEach(key=>{
+    const e=data.completed[key];
+    const d=new Date(key+'T12:00:00');
+    const dp=PRAYERS.filter(p=>e.prayers[p.id]);
+    const all=dp.length===PRAYERS.length,none=dp.length===0,isMakeup=e.type==='makeup';
+    const badge=all?`<span class="hi-badge ${isMakeup?'makeup':'full'}">${isMakeup?'✓ Qoplandi':'To\'liq ✓'}</span>`
+               :none?'<span class="hi-badge miss">O\'tkazib</span>'
+               :`<span class="hi-badge partial">${dp.length}/5</span>`;
+    list.innerHTML+=`<div class="history-item">
+      <div><div class="hi-date">${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</div>
+        <div class="hi-sub">${e.rakats} rakat · ${dp.map(p=>p.icon).join('')||'—'}</div></div>${badge}</div>`;
+  });
+}
+
+// ── Streak ───────────────────────────────────────────────
+function getStreak(){
+  const data=getData();
+  const keys=Object.keys(data.completed).sort((a,b)=>b.localeCompare(a));
+  if(!keys.length)return 0;
+  let streak=0;const base=new Date();base.setHours(0,0,0,0);
+  if(!data.completed[todayKey()])base.setDate(base.getDate()-1);
+  for(let i=0;i<keys.length;i++){
+    const exp=new Date(base);exp.setDate(exp.getDate()-i);
+    const eStr=`${exp.getFullYear()}-${String(exp.getMonth()+1).padStart(2,'0')}-${String(exp.getDate()).padStart(2,'0')}`;
+    if(keys[i]===eStr)streak++;else break;
+  }
+  return streak;
+}
+
+// ── Tabs ─────────────────────────────────────────────────
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['today','stats','history'][i]===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('view-'+tab).classList.add('active');
+  document.getElementById('bottom-bar').style.display=tab==='today'?'':'none';
+  if(tab==='stats')renderStats();
+  if(tab==='history')renderHistory();
+}
+
+// ── Toast / Confetti ─────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function spawnConfetti(){
+  const colors=['#c9a84c','#2dd4bf','#4ade80','#f0d080','#60a5fa'];
+  for(let i=0;i<45;i++){
+    const el=document.createElement('div');el.className='confetti-piece';
+    el.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*30}%;background:${colors[i%5]};animation-delay:${Math.random()*.6}s;animation-duration:${1+Math.random()}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),2500);
+  }
+}
+
+// ── PWA Install ───────────────────────────────────────────
+let deferredPrompt = null;
+
+// Android / Chrome install prompt
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if(!localStorage.getItem('install_dismissed')) {
+    document.getElementById('install-banner').style.display = 'block';
+  }
+});
+
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome} = await deferredPrompt.userChoice;
+  if(outcome === 'accepted') showToast('🎉 Ilova o\'rnatildi!');
+  deferredPrompt = null;
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+function dismissInstall(){
+  document.getElementById('install-banner').style.display='none';
+  localStorage.setItem('install_dismissed','1');
+}
+
+// iOS Safari guide
+function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) }
+function isStandalone(){ return window.navigator.standalone === true }
+function dismissIOS(){
+  document.getElementById('ios-guide').style.display='none';
+  localStorage.setItem('ios_guide_dismissed','1');
+}
+
+if(isIOS() && !isStandalone() && !localStorage.getItem('ios_guide_dismissed')) {
+  document.getElementById('ios-guide').style.display = 'block';
+}
+
+// ── Service Worker ────────────────────────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>{
+    console.log('SW registered');
+  }).catch(()=>{});
+}
+
+// ── Init ─────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
